@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ADYVENZAA 2.0 — AI Cartoon Reels Studio</title>
+  <meta name="description" content="AI Cartoon Video Creator for ADYVENZAA 2.0 — Hindi story generation, character consistency, 9:16 Instagram Reels prompts, and dialogues." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ADYVENZAA 2.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --link: #4f46e5;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #020617;
+        --foreground: #f8fafc;
+        --card: #0f172a;
+        --border: #1e293b;
+        --primary: #6366f1;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --link: #818cf8;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
+    }
+    .reel-frame {
+      aspect-ratio: 9 / 16;
+      max-width: 320px;
+      width: 100%;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    button, [role="button"], select, input, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          A2
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">ADYVENZAA 2.0</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium shrink-0">9:16 Reels</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">AI Cartoon Story, Character Lock &amp; Prompt Studio</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-pwa" type="button" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold hover:opacity-90 transition">
+          + Install App
+        </button>
+        <button id="btn-api-modal" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition flex items-center gap-1.5">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>
+          <span class="hidden sm:inline">AI Engine:</span>
+          <span id="api-mode-label" class="font-medium">Built-in</span>
+        </button>
+        <button id="btn-export-all" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile-friendly Step Navigation -->
+    <nav class="max-w-6xl mx-auto px-3 sm:px-6 border-t border-[var(--border)] flex overflow-x-auto no-scrollbar gap-1 py-1.5" aria-label="Studio Steps">
+      <button type="button" data-tab="story" class="tab-btn active-tab text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition bg-[var(--primary)] text-[var(--primary-foreground)]">
+        1. Story (कहानी)
+      </button>
+      <button type="button" data-tab="characters" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+        2. Character Lock
+      </button>
+      <button type="button" data-tab="scenes" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+        3. Prompts &amp; Dialogues
+      </button>
+      <button type="button" data-tab="preview" class="tab-btn text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]">
+        4. 9:16 Reels Preview
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
+    <!-- Toast Banner -->
+    <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg">
+      Copied to clipboard!
+    </div>
+
+    <!-- TAB 1: STORY GENERATOR -->
+    <section id="tab-story" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Hindi Story Setup (कहानी बनाएं)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Enter a topic or pick a preset to generate a 9:16 Reels cartoon script.</p>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-[var(--muted-foreground)]">Quick Story Ideas (तुरंत चुनें)</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" data-topic="ईमानदारी की जीत: चिंटू को रास्ते में एक जादुई बटुआ मिलता है" data-genre="moral">
+                ईमानदारी की जीत (Moral)
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" data-topic="मोबाइल की लत: जब दादी ने चिंटू का फोन जादू से गायब कर दिया" data-genre="comedy">
+                मोबाइल की लत (Comedy)
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" data-topic="मेहनत का फल: आलसी शेरू और मेहनती गिलहरी की दौड़" data-genre="kids">
+                मेहनत का फल (Kids)
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" data-topic="हार मत मानो: एक छोटे रोबोट का बड़ा सपना" data-genre="motivation">
+                हार मत मानो (Motivation)
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="story-topic" class="text-xs font-medium">Story Topic / Idea (हिंदी या Hinglish में लिखें)</label>
+            <textarea id="story-topic" rows="3" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" placeholder="जैसे: चिंटू और उसका बोलने वाला पपी एक रहस्यमयी जंगल में खो जाते हैं...">ईमानदारी की जीत: चिंटू को रास्ते में एक जादुई बटुआ मिलता है</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1.5">
+              <label for="story-genre" class="text-xs font-medium">Tone / Genre</label>
+              <select id="story-genre" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
+                <option value="moral">Moral / सीख (Emotional)</option>
+                <option value="comedy">Desi Comedy (मज़ेदार)</option>
+                <option value="kids">Kids Adventure (रोमांचक)</option>
+                <option value="motivation">Motivational (प्रेरणादायक)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="scene-count" class="text-xs font-medium">Reel Length (Scenes)</label>
+              <select id="scene-count" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
+                <option value="3">3 Scenes (~20 sec)</option>
+                <option value="4" selected>4 Scenes (~30 sec)</option>
+                <option value="5">5 Scenes (~45 sec)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="visual-style" class="text-xs font-medium">Animation Style</label>
+              <select id="visual-style" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs">
+                <option value="3D Pixar-style animated cartoon, vibrant lighting, Octane render">3D Pixar / Disney</option>
+                <option value="2D Indian vector cartoon animation, clean bold outlines, rich colors">2D Desi Cartoon</option>
+                <option value="Stylized anime cartoon, Ghibli-inspired warm sunlight, expressive eyes">Anime / Ghibli</option>
+                <option value="Claymation stop-motion cartoon style, soft studio lighting, tactile textures">3D Claymation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-2">
+            <button id="btn-generate-story" type="button" class="flex-1 sm:flex-none min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] cursor-pointer select-none transition flex items-center justify-center gap-2">
+              <span id="gen-spinner" class="hidden w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+              <span>Generate Hindi Story &amp; Prompts</span>
+            </button>
+            <button type="button" data-goto="characters" class="goto-btn min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)] active:scale-[0.98] cursor-pointer select-none transition">
+              Customize Characters &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Brand & Reels Checklist Card -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Brand &amp; Reels Format</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Instagram 9:16</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="space-y-1">
+              <label for="brand-name" class="text-xs font-medium">Brand Watermark</label>
+              <input id="brand-name" type="text" value="ADYVENZAA 2.0" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div class="space-y-1">
+              <label for="cta-line" class="text-xs font-medium">Ending CTA (आखिरी डायलॉग)</label>
+              <input id="cta-line" type="text" value="ऐसी और कहानियों के लिए ADYVENZAA 2.0 को फॉलो करें!" class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-2">
+            <div class="text-xs font-semibold">9:16 Reels Production Workflow</div>
+            <ol class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-decimal list-inside">
+              <li>Lock your character DNA in <strong class="text-[var(--foreground)]">Step 2</strong> so faces &amp; clothes stay identical.</li>
+              <li>Copy <strong class="text-[var(--foreground)]">Image Prompts</strong> into Midjourney / Leonardo / Gemini Imagen (9:16).</li>
+              <li>Animate images using <strong class="text-[var(--foreground)]">Video Prompts</strong> in Kling / Runway / Veo.</li>
+              <li>Generate Hindi voiceover (ElevenLabs / Sarvam) &amp; assemble in CapCut.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHARACTER CONSISTENCY -->
+    <section id="tab-characters" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Character Consistency Lock (किरदार लॉक)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Locked traits are automatically injected into every scene's Image &amp; Video prompt.</p>
+          </div>
+          <button id="btn-add-char" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 transition">
+            + Add Character
+          </button>
+        </div>
+
+        <div id="characters-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Character cards rendered via JS -->
+        </div>
+
+        <div class="pt-2 flex flex-wrap justify-between items-center gap-2 border-t border-[var(--border)]">
+          <p class="text-xs text-[var(--muted-foreground)]">Tip: Keep outfit colors &amp; hairstyle fixed for 95%+ consistency across AI image generators.</p>
+          <button id="btn-apply-chars" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">
+            Sync Characters to All Prompts &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SCENES, PROMPTS & DIALOGUES -->
+    <section id="tab-scenes" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4">
+        <div>
+          <h2 id="story-title-display" class="text-sm sm:text-base font-bold">ईमानदारी की जीत — ADYVENZAA 2.0</h2>
+          <p id="story-meta-display" class="text-xs text-[var(--muted-foreground)]">4 Scenes • 9:16 Vertical • Character Lock Active</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-all-prompts" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition font-medium">
+            Copy All Script
+          </button>
+          <button type="button" data-goto="preview" class="goto-btn text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+            Open 9:16 Preview &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div id="scenes-container" class="space-y-4">
+        <!-- Scene cards rendered via JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: 9:16 INSTAGRAM REELS PREVIEW -->
+    <section id="tab-preview" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Phone Mockup -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="reel-frame relative rounded-[28px] border-4 border-[var(--foreground)]/20 bg-[var(--card)] overflow-hidden shadow-xl flex flex-col justify-between">
+            <!-- Dynamic Background Gradient per Scene -->
+            <div id="reel-bg" class="absolute inset-0 transition-all duration-500 opacity-90" style="background: linear-gradient(160deg, #1e293b 0%, #0f172a 55%, #1e1b4b 100%);"></div>
+
+            <!-- Instagram Safe Zone Overlay (Toggleable) -->
+            <div id="safe-zone-overlay" class="hidden absolute inset-0 z-20 pointer-events-none border-2 border-dashed border-amber-400/70">
+              <div class="absolute top-0 inset-x-0 h-14 bg-amber-500/15 border-b border-amber-400/50 flex items-center justify-center">
+                <span class="text-xs font-mono text-amber-200">Top Safe Margin (14%)</span>
+              </div>
+              <div class="absolute right-0 top-1/3 bottom-24 w-14 bg-amber-500/15 border-l border-amber-400/50 flex items-center justify-center">
+                <span class="text-xs font-mono text-amber-200 -rotate-90 whitespace-nowrap">Reels Icons</span>
+              </div>
+              <div class="absolute bottom-0 inset-x-0 h-28 bg-amber-500/15 border-t border-amber-400/50 flex items-center justify-center">
+                <span class="text-xs font-mono text-amber-200">Caption Safe Zone (25%)</span>
+              </div>
+            </div>
+
+            <!-- Top Progress Bars + Brand -->
+            <div class="relative z-10 p-3 space-y-2">
+              <div id="reel-progress-bars" class="flex gap-1">
+                <!-- Progress segments -->
+              </div>
+              <div class="flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-xs font-bold">A2</span>
+                  <span id="reel-brand-badge" class="text-xs font-bold tracking-wide drop-shadow">ADYVENZAA 2.0</span>
+                </div>
+                <span id="reel-scene-badge" class="text-xs px-2 py-0.5 rounded-full bg-black/40 text-white/90">Scene 1/4</span>
+              </div>
+            </div>
+
+            <!-- Center Visual Stage -->
+            <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 text-center space-y-3">
+              <div id="reel-avatar" class="w-20 h-20 rounded-full bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center text-3xl animate-float shadow-lg">
+                👦🏽
+              </div>
+              <div class="space-y-1">
+                <div id="reel-shot-label" class="text-xs uppercase tracking-wider text-white/70 font-semibold">Close-up • 0–6s</div>
+                <p id="reel-visual-desc" class="text-xs text-white/85 leading-relaxed line-clamp-3"></p>
+              </div>
+            </div>
+
+            <!-- Bottom Dialogue / Caption Box (Above Instagram Caption Zone) -->
+            <div class="relative z-10 px-4 pb-16 pt-2">
+              <div class="rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 p-3 text-center space-y-1 shadow-lg">
+                <div id="reel-speaker" class="text-xs font-bold text-amber-300">चिंटू (Excited)</div>
+                <p id="reel-dialogue" class="text-sm font-semibold text-white leading-snug"></p>
+              </div>
+            </div>
+
+            <!-- Bottom Fake Reels Footer -->
+            <div class="relative z-10 px-3 pb-3 flex items-center justify-between text-white/80 text-xs">
+              <span class="truncate max-w-[190px]">♫ Original Audio • ADYVENZAA 2.0</span>
+              <span>9:16</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Controls & Voiceover -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">9:16 Reels Storyboard Player</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Preview timing, Hindi captions, and Instagram safe zones before rendering.</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer select-none">
+              <input id="toggle-safe-zone" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Show IG Safe Zones</span>
+            </label>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-prev-scene" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)]">
+              &larr; Prev
+            </button>
+            <button id="btn-play-reel" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">
+              ▶ Auto-Play Reel
+            </button>
+            <button id="btn-next-scene" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)]">
+              Next &rarr;
+            </button>
+            <button id="btn-speak-hindi" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)]">
+              🔊 Test Hindi Voice
+            </button>
+          </div>
+
+          <!-- Current Scene Quick Copy -->
+          <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Current Scene Image Prompt (9:16)</span>
+                <button id="btn-preview-copy-img" type="button" class="text-xs text-[var(--link)] hover:underline">Copy</button>
+              </div>
+              <p id="preview-img-prompt" class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 font-mono leading-relaxed"></p>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Current Scene Video Motion Prompt</span>
+                <button id="btn-preview-copy-vid" type="button" class="text-xs text-[var(--link)] hover:underline">Copy</button>
+              </div>
+              <p id="preview-vid-prompt" class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 font-mono leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Settings Modal -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">AI Story Engine Settings</h3>
+        <button id="btn-close-modal" type="button" class="text-xs px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        By default, ADYVENZAA 2.0 uses the <strong>Built-in Hindi Story Engine</strong> (works offline, zero cost). Optionally add your Gemini API key (stored only in your browser's localStorage) for live custom AI story generation.
+      </p>
+      <div class="space-y-1.5">
+        <label for="gemini-key-input" class="text-xs font-medium">Gemini API Key (Optional)</label>
+        <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-clear-key" type="button" class="text-xs px-3 py-2 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)]">Use Built-in</button>
+        <button id="btn-save-key" type="button" class="text-xs px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- SAFE STORAGE (prevents SecurityError in Android WebView / sandboxed iframes) ---
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : "";
+      } catch (e) {
+        return "";
+      }
+    }
+    function safeStorageSet(key, val) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(key, val);
+      } catch (e) { /* ignore storage restrictions */ }
+    }
+    function safeStorageRemove(key) {
+      try {
+        if (window.localStorage) window.localStorage.removeItem(key);
+      } catch (e) { /* ignore storage restrictions */ }
+    }
+
+    // --- STATE ---
+    const state = {
+      brandName: "ADYVENZAA 2.0",
+      ctaLine: "ऐसी और कहानियों के लिए ADYVENZAA 2.0 को फॉलो करें!",
+      topic: "ईमानदारी की जीत: चिंटू को रास्ते में एक जादुई बटुआ मिलता है",
+      genre: "moral",
+      sceneCount: 4,
+      visualStyle: "3D Pixar-style animated cartoon, vibrant lighting, Octane render",
+      geminiKey: safeStorageGet("adyvenzaa_gemini_key") || "",
+      characters: [
+        {
+          id: "char-1",
+          code: "ADY-CHINTU",
+          name: "चिंटू (Chintu)",
+          emoji: "👦🏽",
+          traits: "8-year-old cheerful Indian cartoon boy, messy black hair, big expressive brown eyes, wearing a bright yellow hoodie, blue denim shorts, red sneakers"
+        },
+        {
+          id: "char-2",
+          code: "ADY-SHERU",
+          name: "शेरू (Sheru)",
+          emoji: "🐶",
+          traits: "Cute talking golden Indian puppy cartoon, floppy ears, wearing a small red bandana collar, joyful expression"
+        }
+      ],
+      scenes: [],
+      previewIndex: 0,
+      playTimer: null
+    };
+
+    // --- BUILT-IN HINDI STORY TEMPLATES ---
+    const STORY_TEMPLATES = {
+      moral: (topic, count, brand, cta) => {
+        const base = [
+          {
+            label: "Hook • 0–6s",
+            speaker: "चिंटू (Surprised)",
+            emoji: "😲",
+            bg: "linear-gradient(160deg, #1e293b 0%, #312e81 100%)",
+            shot: "Low-angle close-up",
+            visual: "Chintu walking on a sunlit Indian colony street with Sheru, suddenly spots a glowing golden wallet on the ground.",
+            dialogue: "अरे शेरू! देखो ज़मीन पर क्या पड़ा है... यह बटुआ तो चमक रहा है!",
+            motion: "Camera pushes in slowly toward Chintu's wide eyes, gentle wind blowing leaves, puppy tilts head curiously."
+          },
+          {
+            label: "Conflict • 6–14s",
+            speaker: "शेरू (Curious)",
+            emoji: "🐶",
+            bg: "linear-gradient(160deg, #3f2e18 0%, #7c2d12 100%)",
+            shot: "Medium two-shot",
+            visual: "Chintu opens the wallet slightly, seeing golden coins and an ID card. Sheru looks up at Chintu waiting for his decision.",
+            dialogue: "चिंटू, इसमें तो बहुत सारे पैसे हैं! क्या हम इसे रख लें या मालिक को ढूंढें?",
+            motion: "Subtle golden sparkle rising from wallet, Chintu looks conflicted, expressive eyebrow movement, lip-sync."
+          },
+          {
+            label: "Climax • 14–22s",
+            speaker: "चिंटू (Determined)",
+            emoji: "😊",
+            bg: "linear-gradient(160deg, #064e3b 0%, #0f766e 100%)",
+            shot: "Over-the-shoulder vertical pan",
+            visual: "Chintu runs up to a worried elderly shopkeeper near a tea stall and hands back the glowing wallet with a warm smile.",
+            dialogue: "नहीं शेरू, किसी की मेहनत की कमाई पर हमारा हक नहीं। अंकल, आपका बटुआ गिर गया था!",
+            motion: "Dynamic tracking shot as Chintu jogs forward, warm afternoon sun flare, heartfelt smile and hand gesture."
+          },
+          {
+            label: "Moral & CTA • 22–30s",
+            speaker: "Narrator (Warm)",
+            emoji: "✨",
+            bg: "linear-gradient(160deg, #4c1d95 0%, #be185d 100%)",
+            shot: "Wide hero shot with glowing aura",
+            visual: "The shopkeeper blesses Chintu, the wallet turns into a shower of golden stars around Chintu and Sheru.",
+            dialogue: `ईमानदारी सबसे बड़ा खज़ाना है! ${cta}`,
+            motion: "Slow camera pull-back, floating golden sparkles, Chintu and Sheru wave happily at the camera."
+          },
+          {
+            label: "Bonus Twist • 30–38s",
+            speaker: "चिंटू (Happy)",
+            emoji: "🎉",
+            bg: "linear-gradient(160deg, #1d4ed8 0%, #0f172a 100%)",
+            shot: "Front-facing hero frame",
+            visual: "Chintu holding a shiny gold star badge with Sheru jumping beside him in celebration.",
+            dialogue: "सच्चाई के रास्ते पर हमेशा जीत होती है! अगली कहानी के लिए तैयार हो?",
+            motion: "Cheerful bounce animation, confetti particles falling, bright studio rim light."
+          }
+        ];
+        return base.slice(0, count);
+      },
+      comedy: (topic, count, brand, cta) => {
+        const base = [
+          {
+            label: "Hook • 0–6s",
+            speaker: "चिंटू (Shocked)",
+            emoji: "📱",
+            bg: "linear-gradient(160deg, #7c2d12 0%, #451a03 100%)",
+            shot: "Extreme close-up",
+            visual: "Chintu glued to his smartphone on a colorful sofa, suddenly the phone floats into the air with a funny purple spark.",
+            dialogue: "अरे मम्मी! मेरा फोन हवा में कैसे उड़ रहा है?! भूत आ गया क्या?",
+            motion: "Rapid zoom-in on Chintu's comical shocked face, phone hovering and wobbling in mid-air."
+          },
+          {
+            label: "Comedy Beat • 6–14s",
+            speaker: "शेरू (Laughing)",
+            emoji: "😂",
+            bg: "linear-gradient(160deg, #1e3a8a 0%, #312e81 100%)",
+            shot: "Medium reaction shot",
+            visual: "Sheru wearing tiny sunglasses holding a TV remote, giggling while pointing at the kitchen door.",
+            dialogue: "हाहा! चिंटू भाई, भूत नहीं... दादी ने नया वाई-फाई जादू सीख लिया है!",
+            motion: "Puppy bounces laughing, paws clapping, smooth 24fps cartoon squash-and-stretch."
+          },
+          {
+            label: "Resolution • 14–22s",
+            speaker: "चिंटू (Playful)",
+            emoji: "🏃🏽",
+            bg: "linear-gradient(160deg, #065f46 0%, #047857 100%)",
+            shot: "Wide living room shot",
+            visual: "Chintu puts away screens and plays outdoor cricket with Sheru in a sunny courtyard.",
+            dialogue: "सही कहा शेरू! असली मज़ा तो बाहर खेलने में है, रील्स बाद में देखूंगा!",
+            motion: "Energetic camera pan following Chintu swinging a wooden bat, bright daylight."
+          },
+          {
+            label: "Outro CTA • 22–30s",
+            speaker: "चिंटू & शेरू",
+            emoji: "🎬",
+            bg: "linear-gradient(160deg, #831843 0%, #4c1d95 100%)",
+            shot: "Selfie-style 9:16 frame",
+            visual: "Chintu and Sheru smiling into the camera with thumbs up in a vibrant cartoon park.",
+            dialogue: `अगर हंसी आई तो लाइक ठोको! ${cta}`,
+            motion: "Subtle handheld selfie camera bob, characters winking and waving."
+          },
+          {
+            label: "Post-Credit • 30–38s",
+            speaker: "शेरू (Winking)",
+            emoji: "😜",
+            bg: "linear-gradient(160deg, #0f172a 0%, #334155 100%)",
+            shot: "Close-up",
+            visual: "Sheru peeks from the corner of the frame holding a teacup.",
+            dialogue: "चाय पियोगे या सिर्फ स्क्रॉल करोगे?",
+            motion: "Quick slide-in from right edge, comical eyebrow raise."
+          }
+        ];
+        return base.slice(0, count);
+      },
+      kids: (topic, count, brand, cta) => {
+        const base = [
+          {
+            label: "Hook • 0–6s",
+            speaker: "चिंटू (Excited)",
+            emoji: "🌟",
+            bg: "linear-gradient(160deg, #0c4a6e 0%, #1e1b4b 100%)",
+            shot: "Wide magical forest reveal",
+            visual: "Chintu and Sheru standing before a glowing rainbow tree in an enchanted jungle.",
+            dialogue: `वाह शेरू! "${topic.slice(0, 28)}..." यहीं से शुरू होता है हमारा जादुई सफर!`,
+            motion: "Sweeping vertical tilt up the glowing tree, fireflies floating in 3D space."
+          },
+          {
+            label: "Challenge • 6–14s",
+            speaker: "शेरू (Alert)",
+            emoji: "🐾",
+            bg: "linear-gradient(160deg, #14532d 0%, #064e3b 100%)",
+            shot: "Medium action shot",
+            visual: "A sparkling river blocks their path with stepping stones shaped like stars.",
+            dialogue: "चिंटू, हमें हिम्मत से इन चमकते पत्थरों को पार करना होगा!",
+            motion: "Water ripples shimmering, characters crouching ready to jump."
+          },
+          {
+            label: "Victory • 14–22s",
+            speaker: "चिंटू (Proud)",
+            emoji: "🏆",
+            bg: "linear-gradient(160deg, #78350f 0%, #b45309 100%)",
+            shot: "Hero low-angle shot",
+            visual: "Chintu and Sheru reach the treasure chest which opens to reveal glowing storybooks.",
+            dialogue: "हमने कर दिखाया! मेहनत और दोस्ती से हर मुश्किल आसान हो जाती है!",
+            motion: "Golden light beam bursting from chest, joyful jump in slow motion."
+          },
+          {
+            label: "CTA • 22–30s",
+            speaker: "Narrator",
+            emoji: "🚀",
+            bg: "linear-gradient(160deg, #312e81 0%, #1e293b 100%)",
+            shot: "Centered portrait",
+            visual: "Chintu and Sheru waving from a flying carpet under starry skies.",
+            dialogue: `कल फिर मिलेंगे एक नए एडवेंचर के साथ! ${cta}`,
+            motion: "Smooth upward camera drift, twinkling stars."
+          },
+          {
+            label: "Teaser • 30–38s",
+            speaker: "चिंटू",
+            emoji: "🔭",
+            bg: "linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%)",
+            shot: "Close-up",
+            visual: "Chintu looking through a brass telescope toward a floating island.",
+            dialogue: "अगला मिशन — बादलों का शहर!",
+            motion: "Slow zoom into telescope lens."
+          }
+        ];
+        return base.slice(0, count);
+      },
+      motivation: (topic, count, brand, cta) => {
+        const base = [
+          {
+            label: "Hook • 0–6s",
+            speaker: "Narrator (Deep)",
+            emoji: "🔥",
+            bg: "linear-gradient(160deg, #0f172a 0%, #1e293b 100%)",
+            shot: "Dramatic rain close-up",
+            visual: "Chintu sitting tired in the rain looking at a broken paper rocket, Sheru nudging his hand gently.",
+            dialogue: "जब सब कहें कि तुमसे नहीं होगा... तो बस एक बात याद रखना!",
+            motion: "Slow rain droplets falling, dramatic rim lighting, subtle camera push-in."
+          },
+          {
+            label: "Turning Point • 6–14s",
+            speaker: "चिंटू (Focused)",
+            emoji: "💪🏽",
+            bg: "linear-gradient(160deg, #7c2d12 0%, #9a3412 100%)",
+            shot: "Medium montage shot",
+            visual: "Clouds part, golden sunrise hits Chintu's face as he rebuilds the rocket with determination.",
+            dialogue: "हार वो नहीं जो गिर जाए, हार वो है जो दोबारा उठने से डर जाए!",
+            motion: "Warm golden hour light sweeping across face, determined eyes, steady zoom."
+          },
+          {
+            label: "Triumph • 14–22s",
+            speaker: "चिंटू (Inspiring)",
+            emoji: "🚀",
+            bg: "linear-gradient(160deg, #1e3a8a 0%, #0369a1 100%)",
+            shot: "Vertical tracking shot",
+            visual: "Chintu's rocket launches high into the orange sky while Sheru barks proudly.",
+            dialogue: "हर छोटा कदम एक दिन बड़ी उड़ान बनता है — बस रुकना मत!",
+            motion: "Camera tilts rapidly upward following rocket trail, dynamic sparks."
+          },
+          {
+            label: "CTA • 22–30s",
+            speaker: "ADYVENZAA 2.0",
+            emoji: "⭐",
+            bg: "linear-gradient(160deg, #3b0764 0%, #1e1b4b 100%)",
+            shot: "Hero silhouette against sunrise",
+            visual: "Chintu and Sheru standing on a hilltop watching the bright sunrise.",
+            dialogue: `अगर यह बात दिल को छू गई, तो शेयर ज़रूर करें! ${cta}`,
+            motion: "Cinematic slow pull-back, lens flare."
+          },
+          {
+            label: "Final Spark • 30–38s",
+            speaker: "चिंटू",
+            emoji: "🌅",
+            bg: "linear-gradient(160deg, #064e3b 0%, #0f172a 100%)",
+            shot: "Close-up",
+            visual: "Chintu smiling calmly with sunrise reflected in his eyes.",
+            dialogue: "आज से अपनी नई शुरुआत करो!",
+            motion: "Gentle breathing motion, glowing eyes."
+          }
+        ];
+        return base.slice(0, count);
+      }
+    };
+
+    // --- HELPER: BUILD CONSISTENT PROMPTS ---
+    function buildPromptsForScene(rawScene, index) {
+      const charBlock = state.characters
+        .map(c => `[${c.code}: ${c.traits}]`)
+        .join(" ");
+
+      const imagePrompt = `${state.visualStyle}, vertical 9:16 Instagram Reels composition, ${rawScene.shot}. Characters: ${charBlock}. Scene action: ${rawScene.visual} Consistent character design across frames, expressive faces, cinematic lighting, ultra detailed, 8k --ar 9:16`;
+
+      const videoPrompt = `9:16 vertical animation, 24fps smooth cartoon motion: ${rawScene.motion} Keep ${state.characters.map(c => c.code).join(" and ")} face and outfit 100% consistent. Lip-sync ready for Hindi dialogue: "${rawScene.dialogue}"`;
+
+      return {
+        ...rawScene,
+        index: index + 1,
+        imagePrompt,
+        videoPrompt
+      };
+    }
+
+    // --- GENERATE STORY (BUILT-IN OR GEMINI API) ---
+    async function generateStory() {
+      state.topic = document.getElementById("story-topic").value.trim() || "ईमानदारी की जीत";
+      state.genre = document.getElementById("story-genre").value;
+      state.sceneCount = parseInt(document.getElementById("scene-count").value, 10) || 4;
+      state.visualStyle = document.getElementById("visual-style").value;
+      state.brandName = document.getElementById("brand-name").value.trim() || "ADYVENZAA 2.0";
+      state.ctaLine = document.getElementById("cta-line").value.trim() || "ADYVENZAA 2.0 को फॉलो करें!";
+
+      const spinner = document.getElementById("gen-spinner");
+      spinner.classList.remove("hidden");
+
+      try {
+        if (state.geminiKey) {
+          const charDesc = state.characters.map(c => `${c.code} (${c.name}): ${c.traits}`).join("\n");
+          const prompt = `Create a ${state.sceneCount}-scene 9:16 Instagram Reels cartoon story in Hindi (Devanagari) for brand "${state.brandName}".
+Topic: ${state.topic}
+Genre: ${state.genre}
+Characters (must stay consistent):
+${charDesc}
+Ending CTA: ${state.ctaLine}
+
+Return ONLY valid JSON array with ${state.sceneCount} objects, each having keys:
+"label" (e.g. "Hook • 0-6s"),
+"speaker" (e.g. "चिंटू (Excited)"),
+"emoji" (single emoji),
+"shot" (camera angle),
+"visual" (English visual description for image prompt),
+"dialogue" (Hindi Devanagari dialogue, 1-2 punchy sentences),
+"motion" (English animation/camera motion for video AI).`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+
+          if (!res.ok) throw new Error("Gemini API error");
+          const data = await res.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+          const parsed = JSON.parse(text);
+          const bgs = [
+            "linear-gradient(160deg, #1e293b 0%, #312e81 100%)",
+            "linear-gradient(160deg, #3f2e18 0%, #7c2d12 100%)",
+            "linear-gradient(160deg, #064e3b 0%, #0f766e 100%)",
+            "linear-gradient(160deg, #4c1d95 0%, #be185d 100%)",
+            "linear-gradient(160deg, #1d4ed8 0%, #0f172a 100%)"
+          ];
+          state.scenes = parsed.slice(0, state.sceneCount).map((s, i) =>
+            buildPromptsForScene({ ...s, bg: bgs[i % bgs.length] }, i)
+          );
+        } else {
+          const templateFn = STORY_TEMPLATES[state.genre] || STORY_TEMPLATES.moral;
+          const rawScenes = templateFn(state.topic, state.sceneCount, state.brandName, state.ctaLine);
+          state.scenes = rawScenes.map((s, i) => buildPromptsForScene(s, i));
+        }
+
+        state.previewIndex = 0;
+        renderScenes();
+        renderPreview();
+        switchTab("scenes");
+        showToast("Hindi Story & 9:16 Prompts Generated!");
+      } catch (err) {
+        console.error(err);
+        const templateFn = STORY_TEMPLATES[state.genre] || STORY_TEMPLATES.moral;
+        const rawScenes = templateFn(state.topic, state.sceneCount, state.brandName, state.ctaLine);
+        state.scenes = rawScenes.map((s, i) => buildPromptsForScene(s, i));
+        renderScenes();
+        renderPreview();
+        switchTab("scenes");
+        showToast("API failed — used Built-in Engine instead.");
+      } finally {
+        spinner.classList.add("hidden");
+      }
+    }
+
+    // --- RENDER CHARACTERS ---
+    function renderCharacters() {
+      const container = document.getElementById("characters-list");
+      container.innerHTML = "";
+      state.characters.forEach((char, idx) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <input type="text" value="${char.emoji}" data-idx="${idx}" data-field="emoji" class="char-input w-10 text-center rounded-lg border border-[var(--border)] bg-[var(--card)] py-1 text-base" />
+              <div>
+                <input type="text" value="${char.name}" data-idx="${idx}" data-field="name" class="char-input text-xs font-bold bg-transparent border-b border-transparent focus:border-[var(--primary)] focus:outline-none" />
+                <div class="text-xs font-mono text-[var(--muted-foreground)]">Lock ID: ${char.code}</div>
+              </div>
+            </div>
+            ${state.characters.length > 1 ? `<button type="button" data-remove="${idx}" class="remove-char text-xs text-[var(--error)] hover:underline">Remove</button>` : ""}
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs text-[var(--muted-foreground)]">Locked Visual DNA (Outfit, Face, Colors)</label>
+            <textarea rows="3" data-idx="${idx}" data-field="traits" class="char-input w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-xs leading-relaxed focus:outline-none focus:ring-1 focus:ring-[var(--primary)]">${char.traits}</textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll(".char-input").forEach(el => {
+        el.addEventListener("input", (e) => {
+          const i = parseInt(e.target.dataset.idx, 10);
+          const f = e.target.dataset.field;
+          state.characters[i][f] = e.target.value;
+        });
+      });
+
+      document.querySelectorAll(".remove-char").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const i = parseInt(e.target.dataset.remove, 10);
+          state.characters.splice(i, 1);
+          renderCharacters();
+        });
+      });
+    }
+
+    // --- RENDER SCENES ---
+    function renderScenes() {
+      const container = document.getElementById("scenes-container");
+      document.getElementById("story-title-display").textContent = `${state.topic} — ${state.brandName}`;
+      document.getElementById("story-meta-display").textContent = `${state.scenes.length} Scenes • 9:16 Vertical • ${state.characters.length} Locked Characters`;
+
+      container.innerHTML = "";
+      state.scenes.forEach((scene, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-xs font-bold">${scene.index}</span>
+              <div>
+                <div class="text-xs font-bold">${scene.label} • ${scene.shot}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${scene.speaker}</div>
+              </div>
+            </div>
+            <button type="button" data-copy-dialogue="${idx}" class="copy-btn text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">
+              Copy Dialogue
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">Hindi Dialogue / Voiceover</div>
+            <p class="text-sm font-semibold leading-relaxed">${scene.dialogue}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Image Prompt (9:16)</span>
+                <button type="button" data-copy-img="${idx}" class="copy-btn text-xs text-[var(--link)] hover:underline">Copy</button>
+              </div>
+              <p class="text-xs font-mono text-[var(--muted-foreground)] leading-relaxed">${scene.imagePrompt}</p>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">Video Motion Prompt</span>
+                <button type="button" data-copy-vid="${idx}" class="copy-btn text-xs text-[var(--link)] hover:underline">Copy</button>
+              </div>
+              <p class="text-xs font-mono text-[var(--muted-foreground)] leading-relaxed">${scene.videoPrompt}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll("[data-copy-dialogue]").forEach(b => {
+        b.addEventListener("click", () => copyText(state.scenes[b.dataset.copyDialogue].dialogue));
+      });
+      document.querySelectorAll("[data-copy-img]").forEach(b => {
+        b.addEventListener("click", () => copyText(state.scenes[b.dataset.copyImg].imagePrompt));
+      });
+      document.querySelectorAll("[data-copy-vid]").forEach(b => {
+        b.addEventListener("click", () => copyText(state.scenes[b.dataset.copyVid].videoPrompt));
+      });
+    }
+
+    // --- RENDER 9:16 PREVIEW ---
+    function renderPreview() {
+      if (!state.scenes.length) return;
+      const s = state.scenes[state.previewIndex] || state.scenes[0];
+
+      document.getElementById("reel-bg").style.background = s.bg;
+      document.getElementById("reel-brand-badge").textContent = state.brandName;
+      document.getElementById("reel-scene-badge").textContent = `Scene ${s.index}/${state.scenes.length}`;
+      document.getElementById("reel-avatar").textContent = s.emoji || "🎬";
+      document.getElementById("reel-shot-label").textContent = `${s.shot} • ${s.label}`;
+      document.getElementById("reel-visual-desc").textContent = s.visual;
+      document.getElementById("reel-speaker").textContent = s.speaker;
+      document.getElementById("reel-dialogue").textContent = s.dialogue;
+      document.getElementById("preview-img-prompt").textContent = s.imagePrompt;
+      document.getElementById("preview-vid-prompt").textContent = s.videoPrompt;
+
+      const bars = document.getElementById("reel-progress-bars");
+      bars.innerHTML = state.scenes.map((_, i) => `
+        <div class="h-1 flex-1 rounded-full ${i <= state.previewIndex ? "bg-white" : "bg-white/30"}"></div>
+      `).join("");
+    }
+
+    // --- TABS & NAVIGATION ---
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "tab-btn text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "tab-btn text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition text-[var(--muted-foreground)] hover:bg-[var(--secondary)]";
+      });
+
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // --- COPY & EXPORT (with mobile WebView fallback) ---
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(ok ? "Copied to clipboard!" : "Select & copy manually.");
+      } catch (e) {
+        showToast("Copy failed on this device.");
+      }
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Copied to clipboard!"))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function buildFullExportText() {
+      let out = `=== ${state.brandName} — 9:16 AI CARTOON REEL SCRIPT ===\n`;
+      out += `Topic: ${state.topic}\n`;
+      out += `Style: ${state.visualStyle}\n\n`;
+      out += `--- LOCKED CHARACTERS ---\n`;
+      state.characters.forEach(c => {
+        out += `${c.code} (${c.name}): ${c.traits}\n`;
+      });
+      out += `\n--- SCENES ---\n`;
+      state.scenes.forEach(s => {
+        out += `\n[Scene ${s.index}: ${s.label} | ${s.shot}]\n`;
+        out += `Speaker: ${s.speaker}\n`;
+        out += `Hindi Dialogue: ${s.dialogue}\n`;
+        out += `Image Prompt (9:16): ${s.imagePrompt}\n`;
+        out += `Video Prompt: ${s.videoPrompt}\n`;
+      });
+      return out;
+    }
+
+    // --- API MODAL ---
+    function updateApiBadge() {
+      const dot = document.getElementById("api-status-dot");
+      const label = document.getElementById("api-mode-label");
+      if (!dot || !label) return;
+      if (state.geminiKey) {
+        dot.className = "w-2 h-2 rounded-full bg-[var(--success)]";
+        label.textContent = "Gemini Live";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-[var(--warning)]";
+        label.textContent = "Built-in";
+      }
+    }
+
+    // --- INIT & EVENT BINDINGS ---
+    function initStudio() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll(".goto-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.goto));
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("story-topic").value = btn.dataset.topic;
+          document.getElementById("story-genre").value = btn.dataset.genre;
+          showToast("Preset loaded! Tap Generate.");
+        });
+      });
+
+      document.getElementById("btn-copy-all-prompts").addEventListener("click", () => {
+        copyText(buildFullExportText());
+      });
+
+      document.getElementById("btn-export-all").addEventListener("click", () => {
+        try {
+          const blob = new Blob([buildFullExportText()], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "adyvenzaa-reel-script.txt";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Downloaded adyvenzaa-reel-script.txt");
+        } catch (e) {
+          copyText(buildFullExportText());
+          showToast("Exported script to clipboard!");
+        }
+      });
+
+      document.getElementById("btn-add-char").addEventListener("click", () => {
+        const num = state.characters.length + 1;
+        state.characters.push({
+          id: `char-${Date.now()}`,
+          code: `ADY-CHAR${num}`,
+          name: `नया किरदार ${num}`,
+          emoji: "🦊",
+          traits: "Cute 3D cartoon companion, expressive eyes, colorful scarf, consistent design"
+        });
+        renderCharacters();
+      });
+
+      document.getElementById("btn-apply-chars").addEventListener("click", () => {
+        state.scenes = state.scenes.map((s, i) => buildPromptsForScene(s, i));
+        renderScenes();
+        renderPreview();
+        switchTab("scenes");
+        showToast("Characters synced to all prompts!");
+      });
+
+      document.getElementById("toggle-safe-zone").addEventListener("change", (e) => {
+        document.getElementById("safe-zone-overlay").classList.toggle("hidden", !e.target.checked);
+      });
+
+      document.getElementById("btn-prev-scene").addEventListener("click", () => {
+        if (!state.scenes.length) return;
+        state.previewIndex = (state.previewIndex - 1 + state.scenes.length) % state.scenes.length;
+        renderPreview();
+      });
+
+      document.getElementById("btn-next-scene").addEventListener("click", () => {
+        if (!state.scenes.length) return;
+        state.previewIndex = (state.previewIndex + 1) % state.scenes.length;
+        renderPreview();
+      });
+
+      document.getElementById("btn-play-reel").addEventListener("click", (e) => {
+        if (!state.scenes.length) return;
+        if (state.playTimer) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+          e.currentTarget.textContent = "▶ Auto-Play Reel";
+        } else {
+          e.currentTarget.textContent = "⏸ Pause Reel";
+          state.playTimer = setInterval(() => {
+            state.previewIndex = (state.previewIndex + 1) % state.scenes.length;
+            renderPreview();
+          }, 3000);
+        }
+      });
+
+      document.getElementById("btn-speak-hindi").addEventListener("click", () => {
+        try {
+          const s = state.scenes[state.previewIndex];
+          if (!s || !("speechSynthesis" in window)) {
+            showToast("Speech preview not supported on this device.");
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(s.dialogue);
+          utter.lang = "hi-IN";
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast("Voice preview unavailable.");
+        }
+      });
+
+      document.getElementById("btn-preview-copy-img").addEventListener("click", () => {
+        if (state.scenes[state.previewIndex]) copyText(state.scenes[state.previewIndex].imagePrompt);
+      });
+      document.getElementById("btn-preview-copy-vid").addEventListener("click", () => {
+        if (state.scenes[state.previewIndex]) copyText(state.scenes[state.previewIndex].videoPrompt);
+      });
+
+      document.getElementById("btn-api-modal").addEventListener("click", () => {
+        document.getElementById("gemini-key-input").value = state.geminiKey;
+        document.getElementById("api-modal").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-modal").addEventListener("click", () => {
+        document.getElementById("api-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-save-key").addEventListener("click", () => {
+        state.geminiKey = document.getElementById("gemini-key-input").value.trim();
+        safeStorageSet("adyvenzaa_gemini_key", state.geminiKey);
+        updateApiBadge();
+        document.getElementById("api-modal").classList.add("hidden");
+        showToast(state.geminiKey ? "Gemini API enabled!" : "Using Built-in Engine");
+      });
+      document.getElementById("btn-clear-key").addEventListener("click", () => {
+        state.geminiKey = "";
+        safeStorageRemove("adyvenzaa_gemini_key");
+        document.getElementById("gemini-key-input").value = "";
+        updateApiBadge();
+        document.getElementById("api-modal").classList.add("hidden");
+        showToast("Switched to Built-in Engine");
+      });
+
+      document.getElementById("btn-generate-story").addEventListener("click", generateStory);
+
+      updateApiBadge();
+      renderCharacters();
+      const initialRaw = STORY_TEMPLATES.moral(state.topic, state.sceneCount, state.brandName, state.ctaLine);
+      state.scenes = initialRaw.map((s, i) => buildPromptsForScene(s, i));
+      renderScenes();
+      renderPreview();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initStudio);
+    } else {
+      initStudio();
+    }
+
+    // --- PWA SERVICE WORKER & ANDROID INSTALL PROMPT ---
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById("btn-install-pwa");
+      if (installBtn) installBtn.classList.remove("hidden");
+    });
+
+    const installBtnEl = document.getElementById("btn-install-pwa");
+    if (installBtnEl) {
+      installBtnEl.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Installing ADYVENZAA 2.0...");
+        }
+        deferredInstallPrompt = null;
+        installBtnEl.classList.add("hidden");
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById("btn-install-pwa");
+      if (installBtn) installBtn.classList.add("hidden");
+      showToast("ADYVENZAA 2.0 installed!");
+    });
+
+    window.addEventListener("offline", () => showToast("Offline mode — Built-in Engine ready."));
+    window.addEventListener("online", () => showToast("Back online!"));
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW registration skipped:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
